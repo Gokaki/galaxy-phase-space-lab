@@ -1,0 +1,55 @@
+{
+  "schema": "galaxy-lab/tiered-v2-offline-animation-v1",
+  "source_sha256": "ef04b964a6832a83806707d4691d94dbd37f0318c309a3b377d4f7bc7c03bcaa",
+  "model_family": "group_cluster",
+  "policy": {
+    "maximum_frames": 2,
+    "maximum_scatter_particles": 128,
+    "maximum_density_particles": 250000,
+    "density_grid_size": 12,
+    "frame_duration_ms": 180,
+    "sample_seed": 20260901,
+    "phase_axes": [
+      "R",
+      "vR",
+      "vphi"
+    ],
+    "maximum_output_gib": 0.75
+  },
+  "frame_indices": [
+    0,
+    1
+  ],
+  "frame_times_myr": [
+    0.0,
+    19.999999999999996
+  ],
+  "scatter_particle_count": 128,
+  "density_particle_count": 160,
+  "density_quantity": "mass",
+  "density_unit": "M\u2609/Mpc\u00b3",
+  "density_sampling": {
+    "method": "fixed_reproducible_subsample_rescaled_to_full_mass",
+    "sample_seed": 20260902,
+    "sample_particle_count": 160,
+    "full_particle_count": 160,
+    "raw_sample_weight_sum_msun": 1000000000000000.0,
+    "full_weight_sum_msun": 1000000000000000.0,
+    "rescale_factor": 1.0
+  },
+  "integrated_mass_msun": [
+    1000000000000000.0,
+    1000000000000000.1
+  ],
+  "source_file": "../data/cluster-example.h5",
+  "physics_note": "Cluster density uses the N-body dynamical particle masses; the display grid does not participate in dynamics.",
+  "views": [
+    "energy_angular_momentum.html",
+    "mass_density_3d_animation.html",
+    "phase_space_3d_animation.html",
+    "phase_space_r_vphi_animation.html",
+    "phase_space_r_vr_animation.html",
+    "spatial_3d_animation.html",
+    "spatial_xy_animation.html"
+  ]
+}
