@@ -1,0 +1,11 @@
+.venv/
+runs/
+__pycache__/
+*.egg-info/
+dist/
+build/
+.DS_Store
+node_modules/
+tools/plotly-vendor/plotly-custom-4.0.0.min.js
+tools/plotly-vendor/plotly-custom-4.0.0.min.js.LEGAL.txt
+tools/plotly-vendor/metafile.json

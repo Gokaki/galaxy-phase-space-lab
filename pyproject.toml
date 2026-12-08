@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "galaxy-phase-space-lab"
+version = "0.1.0"
+description = "Recovered collisionless dynamics production pipelines and auditable HDF5 output"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2,<3", "h5py>=3.11,<4", "rebound==5.2.3"]
+
+[project.optional-dependencies]
+analytic = ["matplotlib>=3.9,<4"]
+
+[project.scripts]
+galaxy-lab = "galaxy_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true
