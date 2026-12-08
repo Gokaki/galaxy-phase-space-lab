@@ -4,7 +4,7 @@
 
 The included HDF5 has 160 massive particles, two full snapshots and three diagnostic times. Its SHA-256 matches the retained archive. The local preparation independently compared every plotted spatial coordinate and mass in both frames against that HDF5. The 128-particle selection exactly matches seed 20260901. Integrating the displayed density over the grid recovers approximately `1e15 Msun` at each time.
 
-The offline pages use the source-built custom bundle described in [vendor-build.md](vendor-build.md). They were checked at desktop and 390-pixel mobile widths in an isolated browser with external requests blocked. Playback, pause, slider selection and repeated rapid play/pause were exercised. The controls handle Plotly animation cancellation when a newer command interrupts playback; other animation failures remain visible. Plot data and numerical frames were retained when translating labels and adding animation controls. The static diagnostics stack vertically below 700 pixels; their numerical values and axis units are retained. Each page exposes render completion and resizes after that promise resolves. The source HDF5 contains English metadata and no personal filesystem paths.
+The offline pages use the source-built bundle described in [vendor-build.md](vendor-build.md). The recorded browser check covered desktop and 390-pixel mobile widths with external requests blocked. It exercised playback, pause, slider selection and rapid play/pause. A newer command can interrupt an animation; other animation failures are reported. The static diagnostic panels stack vertically below 700 pixels. Numerical values, axis units and saved frames are retained.
 
 ## New Direct disk run
 
@@ -28,4 +28,4 @@ The old defective run and failed check are retained in the owner's preparation r
 
 The tested core environment uses Python 3.11, NumPy 2.4.6, h5py 3.16.0 and REBOUND 5.2.3. REBOUND's checkpoint path argument uses ASCII encoding in this version; the documented commands use fresh ASCII relative paths. The CLI checks the output path before starting.
 
-Nineteen recovered modules were selected, with translated documentation and messages. Numerical expressions were compared before the targeted acceleration repair. The model registry also contains planning descriptions; the selected runnable examples are the documented disk paths. The preserved Hernquist path requires AGAMA and was checked to report that missing dependency before creating output. The source records and full preparation logs remain outside the publication candidate.
+The package includes nineteen modules from the original implementation. Numerical expressions were compared before the acceleration repair. The documented disk paths are runnable examples; some model-registry entries describe planned model families. The Hernquist path requires AGAMA and reports a missing dependency before creating output.

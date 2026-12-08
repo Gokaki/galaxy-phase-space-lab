@@ -14,12 +14,12 @@ In this cluster example, density uses the dynamical particle masses stored in th
 
 Each animated page includes Play, Pause and a time slider. There are two available times. The 3D views support the standard Plotly rotation and zoom controls. The global diagnostic page is a static plot.
 
-During local preparation, all pages loaded in an isolated offline browser. The animated pages advanced to the second time, paused and returned to the first time with the slider. Labels were translated to English, while non-text plot data and saved frames were compared with the original export.
+The recorded offline browser check opened each page, advanced animations to the second time, paused them and returned to the first time with the slider. The plotted data and saved frames matched the original export.
 
 ## What the example demonstrates
 
-The pages make the connection between saved particle data, sampling, density estimation and interactive views inspectable. Model validation requires the corresponding initial-condition, force and integration checks. This compact example supplies a specific data/view case; numerical execution checks are documented with the selected source package.
+Use the position and phase-space views to follow the fixed particle sample between saved states. Use mass density to inspect mass assigned to each grid cell, and the diagnostic page to inspect global energy and angular-momentum drift. The [validation notes](validation.md) describe the source-data comparison and the separate numerical checks for the disk calculations.
 
 ## Presentation changes
 
-Plot labels were translated to English and Play/Pause controls were added to the archived frames. The pages share a local custom Plotly 4.0.0 bundle containing scatter, scatter3d and volume, built from upstream source with English defaults. Unused calendar and geographic modules are excluded. [Build and attribution notes](vendor-build.md) record the source, dependencies and checks. Data arrays and numerical frame values were retained.
+The pages use English labels, Play/Pause controls and a shared local Plotly 4.0.0 bundle with scatter, scatter3d and volume. The [build and attribution notes](vendor-build.md) describe its upstream source, selected modules and licences. View-specific notes explain particle sampling or density weights, and phase-space hover labels name the quantities and units. Data arrays and numerical frame values are retained.

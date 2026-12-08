@@ -2,7 +2,7 @@
 
 [Usage](../README.md) · [Recorded validation](validation.md) · [Historical cluster example](example.md)
 
-There are distinct paths through this repository: a runnable disk calculation, a retained AGAMA-dependent Hernquist path, and an already saved cluster visualisation. Follow the path matching the question; a new disk run does not regenerate the cluster demonstration.
+Choose the disk calculation to run a small numerical experiment, the Hernquist calculation for AGAMA equilibrium sampling, or the saved cluster pages to inspect the existing visualisation.
 
 ## Directory responsibilities
 
@@ -20,7 +20,7 @@ There are distinct paths through this repository: a runnable disk calculation, a
 
 ## Runnable disk path
 
-`scripts/run_small.py` adds the source checkout to the import path and calls `cli.main()`. The `disk` command creates `ProtoplanetaryDiskSpec` and `DiskRunPolicy` from arguments, then calls `run_protoplanetary_disk()` in [the disk runner](../src/galaxy_lab/runner/protoplanetary_disk_pipeline.py).
+`scripts/run_small.py` adds the source checkout to the import path and calls `cli.main()`. The `disk` command creates `ProtoplanetaryDiskSpec` and `DiskRunPolicy` from arguments. It checks the requested steps, work and archive-size limits before building schedules or creating a directory. `--dry-run` returns the resolved model, effective schedule and size estimate; a run calls `run_protoplanetary_disk()` in [the disk runner](../src/galaxy_lab/runner/protoplanetary_disk_pipeline.py).
 
 The runner estimates output size and builds the sampling schedule. `sample_cold_keplerian_disk()` produces the initial particle state; `ReboundDiskBackend` initializes and advances REBOUND. The self-gravitating example uses Direct/leapfrog. The non-self-gravitating example uses WHFast; use the documented zero-softening setting for its analytic circular-orbit check.
 
@@ -32,20 +32,20 @@ The runner estimates output size and builds the sampling schedule. `sample_cold_
 | `rebound_checkpoint.bin` | REBOUND state checkpoint, distinct from the scientific HDF5 |
 | `manifest.json` | Model/run settings, budget, result status and archive audit |
 
-The CLI requires a new ASCII relative output path for the tested checkpoint interface. [configs/small_disk.json](../configs/small_disk.json) documents reference arguments; the CLI does **not** automatically load that file.
+The CLI requires a fresh ASCII relative output path for the checkpoint interface. [configs/small_disk.json](../configs/small_disk.json) lists reference arguments. Pass those values on the command line when selecting a run.
 
 ## Integrity and numerical checks
 
-The `audit` command calls `audit_tiered_hdf5_v2()` to inspect saved archive structure, time axes, completeness and finite values. [scripts/verify_run.py](../scripts/verify_run.py) separately recomputes forces and energy from saved small-disk states and checks the appropriate invariants or analytic orbit. Its pairwise work is intended for small verification cases.
+The `audit` command calls `audit_tiered_hdf5_v2()` to inspect archive structure, time axes, completeness and finite values. [scripts/verify_run.py](../scripts/verify_run.py) checks dataset dimensions and raw-array limits first, then recomputes forces and energy from the saved disk states and checks the relevant invariants or analytic orbit. Use its `--dry-run` to inspect sizes before pairwise allocation.
 
 A diagnostic acceleration is distinct from an integrator's internal split-force workspace. The repaired `ReboundDiskBackend.accelerations()` evaluates physical diagnostic forces while retaining the live integration. The exact previous failure and recorded same-parameter comparisons are in the validation notes.
 
-The repository has verification scripts and analytic modules, not a newly established test/CI service. Some analytic modules import AGAMA and were not run in the recorded preparation environment.
+`tests/test_cli.py` checks previews, early parameter errors, existing destinations, missing dependencies and verifier allocation limits. The numerical checks in `verify_run.py` address the saved small-disk states. The separate AGAMA-dependent analytic modules require AGAMA to run.
 
 ## Other paths and version boundaries
 
-The `hernquist` command checks the separately installed AGAMA dependency before creating output. `runner/pipeline.py` uses AGAMA sampling, `ReboundBackend` evolution and the **V1** `HDF5RunWriter` to write `science.h5`. The analysis `RunReader` is a V1 reader; it is not a general reader for the V2 disk archive. Keep these formats distinct when writing analysis code.
+The `hernquist` command previews its settings and AGAMA availability, and checks that dependency before creating run output. `runner/pipeline.py` uses AGAMA sampling, `ReboundBackend` evolution and the V1 `HDF5RunWriter` to write `science.h5`. Use the analysis `RunReader` for this V1 format. Use the tiered archive audit and `verify_run.py` for the V2 disk archive, `science_v2.h5`.
 
-The cluster demonstration reads already retained data in its preparation history. Its HTML contains the saved plot arrays and uses the adjacent Plotly library and local assets. [run-metadata.json](../demo/run-metadata.json) records the source hash, times, seeds and sampling. The current disk CLI does not export those HTML pages, and the original cluster-generation pipeline is not included in this source selection.
+Open `demo/index.html` to view the saved cluster experiment. Its pages embed the plot arrays and load the adjacent Plotly library and local assets. [run-metadata.json](../demo/run-metadata.json) records the source hash, times, seeds and sampling. The disk CLI writes its own HDF5 and manifest; the cluster pages and their source HDF5 are a separate saved result.
 
 Change model assumptions in `models/`, evolution behaviour in `backends/`, output scheduling in `runner/`, and storage/audit rules in `io/`. Change only HTML presentation when inspecting an existing view. Preserve the source data, schema, units and sampling metadata when comparing such revisions.
