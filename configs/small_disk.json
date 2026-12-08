@@ -1,0 +1,12 @@
+{
+  "description": "Reference arguments for scripts/run_small.py; no user-saved configuration is loaded.",
+  "command": "disk",
+  "particles": 64,
+  "orbits": 0.2,
+  "steps_per_orbit": 80,
+  "seed": 42,
+  "self_gravity": true,
+  "softening_au": 0.05,
+  "profile": "power_law",
+  "physics": "Collisionless particles in a central potential, with optional Newtonian self-gravity. No gas hydrodynamics."
+}
