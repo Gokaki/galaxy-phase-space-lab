@@ -42,6 +42,17 @@ The offline views share one local plotting library, so the stored example can be
 
 The diagnostic repair is a concrete iteration: a force check found that the first WHFast disk particle had a zero saved acceleration. The adapter now evaluates the full diagnostic force from physical positions and masses. Stored trajectories and the live integrator were retained; [the validation record](docs/validation.md) explains the same-parameter comparisons and remaining scope. An unrun AGAMA-dependent path is identified separately from the tested disk examples.
 
+
+```mermaid
+flowchart LR
+  M[Local model and initial conditions] --> R[Direct or REBOUND evolution]
+  R --> H[Local HDF5 snapshots and diagnostics]
+  H --> V[Independent numerical checks]
+  H --> P[Local position, phase-space and density views]
+  V --> C[Compare physical and numerical choices]
+  P --> C
+```
+
 ## My contribution
 
 I organised AI-assisted work on model choices, initial conditions, numerical experiments and HTML visualisations. I reviewed which quantities the plots represent, the units and particle-sampling choices, and the checks needed to interpret a run. AI assistants implemented and revised code and helped organise the experiment records. The mathematical and physical decisions were part of the work I wanted to understand and present.
