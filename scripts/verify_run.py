@@ -1,17 +1,46 @@
-"""Read-only checks of a small production disk archive.
+"""Check a small local disk archive by recomputing forces, energy and orbital quantities.
 
-Direct recomputation is O(N**2) and is intended for small verification runs.
-These checks do not establish physical convergence or long-term validity.
+Pairwise force checks allocate N-by-N temporary arrays. Inspect a preview before
+selecting a larger archive.
 """
 from pathlib import Path
 import argparse
 import json
 import sys
+import math
 import h5py
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from galaxy_lab.io.tiered_hdf5_audit import audit_tiered_hdf5_v2
 from galaxy_lab.units.system import UnitSystem
+
+
+def inspect_size(path, max_particles=512, max_snapshots=128, max_input_mib=128.0):
+    """Read dataset dimensions and raw-array sizes before numerical verification."""
+    if max_particles < 2 or max_snapshots < 1 or not math.isfinite(max_input_mib * 1024**2) or max_input_mib <= 0:
+        raise ValueError('Use a particle limit of at least two, a positive snapshot limit and a finite positive input-size limit.')
+    with h5py.File(path, 'r') as archive:
+        masses = archive['particles/mass']
+        positions = archive['snapshots/full/position']
+        if masses.ndim != 1 or positions.ndim != 3 or positions.shape[1:] != (masses.shape[0], 3):
+            raise ValueError('The archive needs one-dimensional masses and position shape (snapshots, particles, 3).')
+        particles, snapshots = masses.shape[0], positions.shape[0]
+        if particles < 2 or snapshots < 1:
+            raise ValueError('Select an archive with at least two particles and one full snapshot.')
+        if particles > max_particles:
+            raise ValueError(f'The archive has {particles} particles; verification limit is {max_particles}. Select a smaller run or explicitly raise --max-particles.')
+        if snapshots > max_snapshots:
+            raise ValueError(f'The archive has {snapshots} full snapshots; limit is {max_snapshots}. Select a smaller run or explicitly raise --max-snapshots.')
+        names = ['snapshots/full/position', 'snapshots/full/velocity', 'particles/mass', 'particles/id',
+                 'snapshots/full/time_internal', 'diagnostics/total_energy', 'diagnostics/step',
+                 'snapshots/full/step', 'diagnostics/time_internal', 'snapshots/acceleration/value',
+                 'snapshots/acceleration/step']
+        input_bytes = sum(archive[name].nbytes for name in names)
+        if input_bytes > max_input_mib * 1024**2:
+            raise ValueError('Raw input arrays exceed --max-input-mib. Select a smaller run or explicitly raise that limit.')
+    return {'archive': str(path), 'particle_count': particles, 'full_snapshot_count': snapshots,
+            'raw_input_array_bytes': input_bytes, 'pairwise_displacement_array_bytes': particles * particles * 3 * 8,
+            'memory_note': 'Force recomputation also allocates distance and acceleration arrays.'}
 
 
 def verify(path: Path) -> dict:
@@ -120,11 +149,21 @@ def verify(path: Path) -> dict:
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('archive', type=Path)
+    parser=argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser.add_argument('archive', type=Path, help='Local science_v2.h5 from a small disk run.')
+    parser.add_argument('--dry-run', action='store_true', help='Inspect dataset sizes before recomputing numerical quantities.')
+    parser.add_argument('--max-particles', type=int, default=512, help='Maximum particles for pairwise checks, including the star.')
+    parser.add_argument('--max-snapshots', type=int, default=128, help='Maximum full snapshots to load.')
+    parser.add_argument('--max-input-mib', type=float, default=128.0, help='Maximum combined raw input-array size in MiB.')
     args=parser.parse_args()
-    result=verify(args.archive)
+    try:
+        plan=inspect_size(args.archive, args.max_particles, args.max_snapshots, args.max_input_mib)
+        result=plan if args.dry_run else verify(args.archive)
+    except (OSError, KeyError, ValueError, OverflowError) as exc:
+        parser.error(str(exc))
     print(json.dumps(result,indent=2))
+    if args.dry_run:
+        return 0
     return 0 if result['status']=='PASS' else 1
 
 if __name__=='__main__':
