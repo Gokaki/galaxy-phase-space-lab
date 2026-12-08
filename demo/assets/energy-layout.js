@@ -35,7 +35,7 @@
       return Plotly.relayout(plot, {
         width,
         height: 900,
-        title: {text: 'Massive-particle diagnostics<br>Exact all-pairs potential',
+        title: {text: 'Energy and angular-momentum drift<br>Exact all-pairs potential',
           x: 0.5, xanchor: 'center', font: {size: 16}},
         margin: {l: 65, r: 25, t: 110, b: 55},
         annotations,
