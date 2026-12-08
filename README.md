@@ -1,14 +1,14 @@
 # Galaxy phase-space laboratory
 
-I wanted to connect a gravitational model to its particle evolution, diagnostics and interactive views. This project explores collisionless N-body systems and the practical work needed to keep the model, numerical settings and plotted quantities understandable together.
+I wanted to follow a gravitational model from its initial conditions through particle motion to plots I could inspect. Run a small collisionless N-body calculation or inspect the saved cluster views.
 
 [Architecture and file/data flow](docs/architecture.md)
 
 Open the [offline demonstration](demo/index.html) to inspect positions, phase space, particle mass density and global diagnostics from a retained small cluster experiment. The pages and Plotly library load from local files.
 
-## Start with a question, then choose a path
+## Inspect the cluster or run a disk calculation
 
-This project is for readers who want to inspect how a collisionless gravity model becomes particle data and plotted quantities. One reader may only need to inspect the saved cluster example; another may want to run a small disk calculation and compare its forces, orbits and diagnostics with known references.
+Open the saved cluster example to inspect particle data and plotted quantities, or run a small disk calculation to check forces, orbits and diagnostics against the supplied references.
 
 ### Inspect the saved cluster without running a simulation
 
@@ -30,38 +30,38 @@ These are the actual retained plots, with numeric arrays embedded in the pages:
 
 ### Run and inspect a small disk calculation
 
-Use the exact commands under “Run the selected production code” below. Choose the self-gravitating Direct path or the zero-softening WHFast example according to the question. Particle count, duration, timestep and softening are inputs, not plot styling choices.
+Use the commands under “Run a small disk simulation” below. Choose the self-gravitating Direct example to include interactions between disk particles, or the zero-softening WHFast example for the analytic circular-orbit check. Set particle count, duration, timestep and softening before starting the integration.
 
-The run produces `science_v2.h5`, a checkpoint and a manifest in the chosen directory. Run the archive audit and the separate verifier against that HDF5. Inspect reported forces and diagnostic quantities before increasing particle count or duration. The command does not replace the historical cluster demonstration with new plots: those pages belong to the separate retained cluster run.
+The run writes `science_v2.h5`, a checkpoint and a manifest in the chosen directory. Run the archive audit and the separate verifier on that HDF5, then inspect the force and diagnostic checks before increasing particle count or duration. Use `demo/index.html` to view the separately saved cluster experiment.
 
 ## Design choices and iteration
 
 Model specifications and a common unit system feed the backend; the HDF5 output retains particle states and diagnostics for later inspection. This allows a reader to question the plotted quantity without changing the integration. Fixed sampling seeds make the scatter sample reproducible, while density records its own mass weighting and sampling policy.
 
-The offline views share one local plotting library, so the stored example can be inspected without a network connection. Playback and time controls expose the existing frames. The documented CLI refuses an existing output directory, preserving a previous run for comparison.
+The offline views share a local plotting library. Use playback and time controls to inspect their saved frames. The CLI refuses an existing output directory so each run keeps its own settings and results.
 
-The diagnostic repair is a concrete iteration: a force check found that the first WHFast disk particle had a zero saved acceleration. The adapter now evaluates the full diagnostic force from physical positions and masses. Stored trajectories and the live integrator were retained; [the validation record](docs/validation.md) explains the same-parameter comparisons and remaining scope. An unrun AGAMA-dependent path is identified separately from the tested disk examples.
+A force check found a zero saved acceleration for the first WHFast disk particle. The adapter now calculates the full diagnostic force from physical positions and masses. The [validation record](docs/validation.md) describes that repair and the comparisons confirming unchanged trajectories. The separate Hernquist calculation requires AGAMA, which was unavailable in the preparation environment.
 
 
 ```mermaid
 flowchart LR
-  M[Local model and initial conditions] --> R[Direct or REBOUND evolution]
-  R --> H[Local HDF5 snapshots and diagnostics]
+  M[Disk model and initial conditions] --> R[REBOUND evolution]
+  R --> H[Disk HDF5 snapshots and diagnostics]
   H --> V[Independent numerical checks]
-  H --> P[Local position, phase-space and density views]
+  S[Saved cluster HDF5] --> P[Offline cluster views]
   V --> C[Compare physical and numerical choices]
   P --> C
 ```
 
 ## My contribution
 
-I organised AI-assisted work on model choices, initial conditions, numerical experiments and HTML visualisations. I reviewed which quantities the plots represent, the units and particle-sampling choices, and the checks needed to interpret a run. AI assistants implemented and revised code and helped organise the experiment records. The mathematical and physical decisions were part of the work I wanted to understand and present.
+I organised AI-assisted work on model choices, initial conditions, numerical experiments and HTML visualisations. I reviewed which quantities the plots represent, the units and particle-sampling choices, and the checks needed to interpret a run. AI assistants implemented and revised code and helped organise the experiment records.
 
 ## From a model to a view
 
-The original laboratory contains typed model specifications, unit conversion, initial-condition generation, REBOUND evolution, HDF5 storage, diagnostics and plot exporters. AGAMA is used in some model families to construct initial conditions. Particle snapshots provide positions, velocities, masses and stable identifiers. Derived views then apply explicit sampling and mass-weighted binning.
+Model specifications and unit conversion determine the initial conditions and REBOUND evolution. The disk calculation saves particle states and diagnostics to HDF5; the Hernquist path uses AGAMA to construct equilibrium initial conditions. The separately saved cluster pages show positions, velocities and mass-weighted density using the sampling recorded in their metadata.
 
-The physics here is collisionless particle gravity. A density voxel contains a sum of particle mass weights divided by its volume. Its value is a statistic of the snapshot; pressure and gas thermodynamics are outside this model.
+The model uses collisionless particle gravity. Each density voxel contains the sum of its particle mass weights divided by its volume. This grid describes a saved snapshot; the integration evolves particle positions and velocities, with no gas pressure or thermodynamics.
 
 | View | Question it helps inspect |
 |---|---|
@@ -74,21 +74,30 @@ The physics here is collisionless particle gravity. A density voxel contains a s
 
 The included example contains 160 particles and two saved times, 0 and approximately 20 Myr. The scatter view uses a fixed sample of 128 particles. Density uses all 160 particles on a 12-cell-per-axis grid. The stored integrated mass is approximately `1e15 Msun` at both times. Read [the example notes](docs/example.md) before interpreting the sampling and density values.
 
-The presentation preparation translated labels, built a shared local Plotly bundle for the required trace types and added working Play/Pause and time controls. Numerical arrays and saved frame data were retained. The original example provides a compact way to inspect the data path and views; longer integrations and convergence studies have their own settings and records.
 
-## Run the selected production code
+## Run a small disk simulation
 
-The source selection retains the actual model, unit, REBOUND, HDF5 and diagnostic implementation. From the repository root, create an environment and install the tested dependencies:
+From the repository root, create an environment and install the tested dependencies:
 
 ```sh
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements-tested.txt
+.venv/bin/python scripts/run_small.py disk --self-gravity --particles 64 --orbits 0.2 --steps-per-orbit 80 --output runs/direct-check-001 --dry-run
 .venv/bin/python scripts/run_small.py disk --self-gravity --particles 64 --orbits 0.2 --steps-per-orbit 80 --output runs/direct-check-001
 .venv/bin/python scripts/run_small.py audit runs/direct-check-001/science_v2.h5
+.venv/bin/python scripts/verify_run.py runs/direct-check-001/science_v2.h5 --dry-run
 .venv/bin/python scripts/verify_run.py runs/direct-check-001/science_v2.h5
 ```
 
 Choose a new ASCII relative output path for every run. The pipeline writes snapshots, accelerations, diagnostics, tracks, a checkpoint and a manifest. The separate verifier recalculates energy and forces from the saved particle states.
+
+Inspect the run preview before starting. It lists the selected model and integrator, effective duration, saved-time counts and estimated scientific-array size. Duration and output spacing are rounded to integration steps: for example, `--orbits 0.21 --steps-per-orbit 80` gives 17 steps and an effective duration of 0.2125 inner orbits. A request that rounds to zero steps is rejected.
+
+Use `--save-every-orbits` to set the spacing for saved states, accelerations and diagnostics. The default is one quarter of the requested duration, rounded to steps, with initial and final states included. Fewer saved times reduce archive size and diagnostic work. Keep the timestep and output schedule recorded when comparing calculations.
+
+The run entry defaults to a limit of 100,000 integration steps and 10,000,000 particle pairs multiplied by steps. Exact energy diagnostics also evaluate particle pairs at saved diagnostic times. The disk array-size estimate is limited to 0.1 GiB. Inspect the preview before explicitly adjusting `--max-steps`, `--max-pair-steps` or `--max-output-gib`. File metadata and working arrays use additional space.
+
+The verifier preview reads dataset dimensions and raw-array sizes before pairwise allocation. Its default limits are 512 particles, 128 full snapshots and 128 MiB of raw input arrays; `--max-particles`, `--max-snapshots` and `--max-input-mib` select explicit limits. Pairwise force recomputation also allocates distance and acceleration arrays. Start with a small archive when checking a new configuration.
 
 For the non-self-gravitating circular-orbit example:
 
@@ -99,21 +108,27 @@ For the non-self-gravitating circular-orbit example:
 
 The recorded examples use one star and 64 disk particles over 16 steps. The self-gravitating Direct run passed archive checks, independent force/energy calculations and checkpoint comparison. The WHFast example passed individual-particle force and analytic circular-orbit checks after the diagnostic repair described in [validation notes](docs/validation.md). These are short numerical and software checks; particle-number and timestep convergence require separate experiments.
 
-The retained Hernquist production path uses AGAMA for equilibrium sampling. It requires a separate [AGAMA installation](https://github.com/GalacticDynamics-Oxford/Agama/blob/master/INSTALL), which was unavailable in the preparation environment.
+The Hernquist calculation uses AGAMA for equilibrium sampling. It requires a separate [AGAMA installation](https://github.com/GalacticDynamics-Oxford/Agama/blob/master/INSTALL), which was unavailable in the preparation environment. Inspect its settings and dependency availability first:
 
-The offline cluster example belongs to a separate historical run. Its [metadata](demo/run-metadata.json) and [source HDF5](data/cluster-example.h5) identify the actual frame times, sampling seeds, masses and source hash.
+```sh
+.venv/bin/python scripts/run_small.py hernquist --output runs/hernquist-001 --dry-run
+```
+
+The offline cluster example has its own [metadata](demo/run-metadata.json) and [source HDF5](data/cluster-example.h5), including frame times, sampling seeds, masses and the source hash.
+
+Run the CLI, input and allocation-limit checks with `.venv/bin/python -m unittest discover -s tests -v`.
 
 ## Reading the code and the result
 
 Start with the model and units, then follow the selected backend into the run and HDF5 writer. The plot should be interpretable from the stored arrays and metadata. Numerical checks should address the specific model: an analytic orbit, force comparison, conservation diagnostic or convergence experiment as appropriate.
 
-The source records include exploratory branches and small verification runs. Each result is described using its own model, particle count and time span. The included two-frame plot is a software and data-inspection example.
+Use each result's model, particle count and time span when comparing runs. The included cluster pages show the saved states at two times; the disk examples have their own numerical checks.
 
 ## Third-party software
 
 [REBOUND](https://rebound.readthedocs.io/) supplies N-body integration, and [AGAMA](https://github.com/GalacticDynamics-Oxford/Agama) supplies selected galactic modelling tools. The offline pages use Plotly.js under the MIT licence; its notice is included in [demo/assets/LICENSE.plotly.txt](demo/assets/LICENSE.plotly.txt). [Custom bundle and third-party notices](docs/vendor-build.md) record the selected upstream modules and build.
 
-This is a local publication candidate for the owner's review. A distribution licence for the project's own code and materials remains to be selected.
+A licence for this project's own code and materials has not yet been selected.
 
 ### Complete licence texts for embedded dependencies
 
