@@ -55,7 +55,7 @@ flowchart LR
 
 ## My contribution
 
-I organised AI-assisted work on model choices, initial conditions, numerical experiments and HTML visualisations. I reviewed which quantities the plots represent, the units and particle-sampling choices, and the checks needed to interpret a run. AI assistants implemented and revised code and helped organise the experiment records.
+I chose the physical questions and model comparisons, planned the numerical experiments and defined how the results should be displayed. I checked the plotted quantities, units, particle sampling and numerical results. I use AI to help write, revise and check code and organise experiment records, so I can compare ideas and improve the tools more efficiently.
 
 ## From a model to a view
 
